@@ -10,7 +10,7 @@ interface IMenuProps {
 export const MobileMenu = ({isMenuOpen, setIsMenuOpen}: IMenuProps):JSX.Element | null => {
     return (
         <div 
-            className={`sm:hidden transition transition-discrete duration-400 ${isMenuOpen ? "block opacity-100 " : "hidden opacity-0 "} starting:opacity-0 h-dvh w-full bg-black/75 fixed top-0 left-0 flex`}
+            className={`md:hidden transition transition-discrete duration-400 ${isMenuOpen ? "block opacity-100 " : "hidden opacity-0 "} starting:opacity-0 h-dvh w-full bg-black/75 fixed top-0 left-0 flex`}
             onClick={() => setIsMenuOpen(false)}
         >
             <nav 

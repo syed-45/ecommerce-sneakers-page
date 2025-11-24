@@ -1,47 +1,61 @@
-"use client"
 import { JSX, Dispatch, SetStateAction } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 interface IHeaderProps {
     setIsMenuOpen: Dispatch<SetStateAction<boolean>> 
     showCart: boolean
     setShowCart: Dispatch<SetStateAction<boolean>> 
+    numOfItemsInCart: number
 }
 
-export const Header = ({setIsMenuOpen, setShowCart, showCart}: IHeaderProps):JSX.Element => {
+export const Header = ({setIsMenuOpen, setShowCart, showCart, numOfItemsInCart}: IHeaderProps):JSX.Element => {
     return (
-        <header className="grid grid-cols-3 py-5 px-6">
-            <div className="col-span-2 flex items-end gap-5">
-                <button
-                    title="menuIcon"
-                    className="relative size-5 cursor-pointer"
-                    onClick={() => setIsMenuOpen(prev => !prev)}
-                >
-                    <Image src={"/icon-menu.svg"} alt="menuIcon" fill unoptimized />
-                </button>
-                <div className="relative w-38 h-6">
-                    <Image src={"/logo.svg"} alt="logo" fill unoptimized />
+        <>        
+            <header className="grid grid-cols-3 py-7 px-6 md:mx-auto md:w-full md:py-0 md:px-0 md:h-32">
+                <div className="col-span-2 flex items-center gap-5">
+                    <button
+                        title="menuIcon"
+                        className="relative size-5 cursor-pointer md:hidden"
+                        onClick={() => setIsMenuOpen(prev => !prev)}
+                    >
+                        <Image src={"/icon-menu.svg"} alt="menuIcon" fill unoptimized />
+                    </button>
+                    <div className="relative min-w-38 min-h-6">
+                        <Image src={"/logo.svg"} alt="logo" fill unoptimized />
+                    </div>
+                    <nav className="hidden md:flex justify-around max-w-lg min-w-sm w-full text-dark-grayish-blue">
+                        <Link href="/" className="underline underline-offset-52 decoration-transparent decoration-6 hover:decoration-orange transition duration-300">Collections</Link>
+                        <Link href="/" className="underline underline-offset-52 decoration-transparent decoration-6 hover:decoration-orange transition duration-300">Men</Link>
+                        <Link href="/" className="underline underline-offset-52 decoration-transparent decoration-6 hover:decoration-orange transition duration-300">Women</Link>
+                        <Link href="/" className="underline underline-offset-52 decoration-transparent decoration-6 hover:decoration-orange transition duration-300">About</Link>
+                        <Link href="/" className="underline underline-offset-52 decoration-transparent decoration-6 hover:decoration-orange transition duration-300">Contact</Link>
+                    </nav>
                 </div>
-            </div>
-            <div className="flex justify-end items-end gap-3">
-                <button
-                    title="shoppingCartIcon"
-                    className="relative size-7 cursor-pointer"
-                    onClick={(e) => {
-                        setShowCart(prev => !prev)
-                        e.stopPropagation()
-                    }}
-                >
-                    <CartIcon showCart={showCart} />
-                </button>
-                <button
-                    title="avatarIcon"
-                    className="cursor-pointer size-7 relative"
-                >
-                    <Image src={"/image-avatar.png"} alt="avatar" fill className="rounded-full hover:ring-2 ring-orange transition duration-350" />
-                </button>
-            </div>
-        </header>
+                <div className="flex justify-end items-center gap-3 md:gap-8">
+                    <button
+                        title="shoppingCartIcon"
+                        className="relative size-7 cursor-pointer"
+                        onClick={(e) => {
+                            setShowCart(prev => !prev)
+                            e.stopPropagation()
+                        }}
+                    >
+                        <CartIcon showCart={showCart} />
+                        <div className={`${numOfItemsInCart > 0 ? "block" :"hidden"} rounded-2xl px-2 w-fit bg-orange text-white absolute -top-[2.5px] -right-1 text-[9px]`}>
+                            {numOfItemsInCart}
+                        </div>
+                    </button>
+                    <button
+                        title="avatarIcon"
+                        className="cursor-pointer size-7 md:size-12 relative"
+                    >
+                        <Image src={"/image-avatar.png"} alt="avatar" fill className="rounded-full hover:ring-2 ring-orange transition duration-350" />
+                    </button>
+                </div>
+            </header>
+            <div className="hidden md:block bg-grayish-blue h-[1] w-full"></div>
+        </>
     )
 }
 

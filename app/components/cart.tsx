@@ -21,13 +21,13 @@ export const Cart = ({ numOfItems, showCart, setNumOfItems, setShowCart }: ICart
 
     return (
         <div 
-            className={`transition transition-discrete duration-400 ${showCart ? "block opacity-100 " : "hidden opacity-0 "} starting:opacity-0 rounded-xl bg-white drop-shadow-2xl flex flex-col absolute top-2 w-[95%] left-1/2 -translate-x-1/2`}
+            className={`transition transition-discrete duration-400 ${showCart ? "block opacity-100 " : "hidden opacity-0 "} starting:opacity-0 rounded-xl bg-white drop-shadow-2xl flex flex-col absolute top-2 w-[95%] left-1/2 -translate-x-1/2 md:left-full md:-translate-x-full xl:-translate-x-68 md:-top-6 md:w-90`}
             onClick={(e) => e.stopPropagation()}
         >
             <div className="text-left px-5.5 font-bold pt-5 pb-6">
                 Cart
             </div>
-            <div className="bg-grayish-blue h-[.06] w-full"></div>
+            <div className="bg-grayish-blue h-[.06] w-full md:h-[0.6]"></div>
             <div className={`px-5.5 flex flex-col ${numOfItems === 0 ? "flex justify-center items-center" : "pt-7 pb-9"} items-center text-dark-grayish-blue h-50`}>
                 {numOfItems === 0 ? 
                 <p className="font-bold">
@@ -51,7 +51,7 @@ export const Cart = ({ numOfItems, showCart, setNumOfItems, setShowCart }: ICart
                             </button>
                         </div>
                     </div>
-                    <button className="bg-orange mt-7 py-4 font-bold text-center rounded-lg text-black w-full cursor-pointer">
+                    <button className="bg-orange mt-7 py-4 font-bold text-center rounded-xl text-black w-full cursor-pointer">
                         Checkout
                     </button>
                 </>}

@@ -7,38 +7,26 @@ import { MobileMenu } from "./components/mobile-menu";
 export default function Home() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [showCart, setShowCart] = useState(false)
+  const [numOfItemsInCart, setNumOfItemsInCart] = useState(0)
 
   return (
-    <div className="min-h-screen min-w-[365px] flex flex-col font-sans bg-white">
-      <Header 
+    <div className="min-h-screen min-w-[365px] max-w-7xl md:mx-auto md:px-5 flex flex-col font-sans bg-white">
+      <Header
         setIsMenuOpen={setIsMenuOpen} 
         showCart={showCart}
         setShowCart={setShowCart} 
+        numOfItemsInCart={numOfItemsInCart}
       />
-      <Main 
+      <Main
         showCart={showCart} 
         setShowCart={setShowCart} 
+        numOfItemsInCart={numOfItemsInCart}
+        setNumOfItemsInCart={setNumOfItemsInCart}
       />
-      <MobileMenu 
+      <MobileMenu
         isMenuOpen={isMenuOpen} 
         setIsMenuOpen={setIsMenuOpen} 
       />
     </div>
   );
 }
-
-
-/**
-  Collections
-  Men
-  Women
-  About
-  Contact
-
-  $125.00
-  50%
-  $250.00
-
-  0
-  Add to cart 
- */
