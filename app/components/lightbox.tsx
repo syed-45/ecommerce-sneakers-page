@@ -1,6 +1,7 @@
 import { JSX, useState, Dispatch, SetStateAction, useEffect, useEffectEvent } from "react";
 import Image from "next/image";
 import { NextIcon } from "./carousel";
+import { imgClassesLinked, LinkedList } from "../linked-list";
 
 interface ILightboxProps {
     imgNumInitial: number,
@@ -9,16 +10,43 @@ interface ILightboxProps {
 }
 
 export const Lightbox = ({ imgNumInitial, showLightbox, setShowLightBox }: ILightboxProps):JSX.Element => {
-    const [imgNum, setImgNum] = useState(0)
-    const onShow = useEffectEvent(() => setImgNum(imgNumInitial))
+    //~sme to carousel code
+    const [prod1ImgClass, setProd1ImgClass] = useState(imgClassesLinked)
+    const prod1ImgClassData = prod1ImgClass?.data
+    const prod4ImgClassData = prod1ImgClass?.next?.data
+    const prod3ImgClassData = prod1ImgClass?.next?.next?.data
+    const prod2ImgClassData = prod1ImgClass?.next?.next?.next?.data
+    
+    const imgClick = (imgNum: number): void => {
+        setProd1ImgClass(prevClass => {
+            let prevClassCopy: LinkedList<string> | null = new LinkedList(prevClass!.data, prevClass?.next, prevClass?.prev)
+            const imgClasses = (i: LinkedList<string> | null) => {
+                const classLists = [
+                    i?.data,
+                    i?.next?.next?.next?.data,
+                    i?.next?.next?.data,
+                    i?.next?.data,
+                ]
+                return classLists[imgNum]
+            }
+            let b = 0
+            while (imgClasses(prevClassCopy) !== "translate-x-0") {
+                b++
+                if (b === 10) break
+                console.log(prevClassCopy?.next)
+                prevClassCopy = prevClassCopy!.next
+            }
+            return prevClassCopy
+        })        
+    }
+
+    const onShow = useEffectEvent(() => imgClick(imgNumInitial))
 
     useEffect(()=>{
         if (showLightbox) {
             onShow()
         }
     },[showLightbox])
-    
-    const productImageContainerClassNames = ["", "-translate-x-full", "-translate-x-[200%]", "-translate-x-[300%]"]
 
     return (
         <div 
@@ -35,20 +63,19 @@ export const Lightbox = ({ imgNumInitial, showLightbox, setShowLightBox }: ILigh
                     </button>
                 </div>
                 <div className="aspect-square h-[70%] lg:h-3/5 relative overflow-hidden rounded-2xl">
-                    <div className={`w-full h-full transition-transform duration-300 ${productImageContainerClassNames[imgNum]}`}>
-                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-1.jpg"} alt={"prod1Lightbox"} width={3000} height={3000} className="object-cover w-full h-full absolute left-0 top-0"/>
-                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-2.jpg"} alt={"prod2Lightbox"} width={3000} height={3000} className="object-cover w-full h-full absolute left-full top-0"/>
-                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-3.jpg"} alt={"prod3Lightbox"} width={3000} height={3000} className="object-cover w-full h-full absolute left-[200%] top-0"/>
-                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-4.jpg"} alt={"prod4Lightbox"} width={3000} height={3000} className="object-cover w-full h-full absolute left-[300%] top-0"/>
+                    <div className={`w-full h-full`}>
+                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-1.jpg"} alt={"prod1Lightbox"} width={3000} height={3000} className={`object-cover w-full h-full absolute top-0 left-0 duration-300 transition-transform md:transition-none ${prod1ImgClassData}`}/>
+                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-4.jpg"} alt={"prod4Lightbox"} width={3000} height={3000} className={`object-cover w-full h-full absolute top-0 left-0 duration-300 transition-transform md:transition-none ${prod4ImgClassData}`}/>
+                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-3.jpg"} alt={"prod3Lightbox"} width={3000} height={3000} className={`object-cover w-full h-full absolute top-0 left-0 duration-300 transition-transform md:transition-none ${prod3ImgClassData}`}/>
+                        <Image onClick={(e) => e.stopPropagation()} src={"/image-product-2.jpg"} alt={"prod2Lightbox"} width={3000} height={3000} className={`object-cover w-full h-full absolute top-0 left-0 duration-300 transition-transform md:transition-none ${prod2ImgClassData}`}/>
                     </div>                    
                 </div>
                 <button
                     title="prevBtn"
                     className="z-30 absolute top-1/2 -translate-y-full -left-5 rotate-180 rounded-full size-8 xl:size-12 bg-white flex justify-center items-center cursor-pointer"
-                    disabled={imgNum === 0}
                     onClick={(e) => {
                         e.stopPropagation()
-                        setImgNum(prevNum => prevNum - 1)
+                        setProd1ImgClass(prevClass => prevClass!.prev)
                     }}
                 >
                     <NextIcon/>
@@ -58,7 +85,7 @@ export const Lightbox = ({ imgNumInitial, showLightbox, setShowLightBox }: ILigh
                     className="z-30 absolute top-1/2 -translate-y-full -right-5 rounded-full size-8 xl:size-12 bg-white flex justify-center items-center cursor-pointer"
                     onClick={(e) => {
                         e.stopPropagation()
-                        setImgNum(prevNum => (prevNum + 1) % 4)
+                        setProd1ImgClass(prevClass => prevClass!.next)
                     }}
                 >
                     <NextIcon/>
@@ -68,41 +95,41 @@ export const Lightbox = ({ imgNumInitial, showLightbox, setShowLightBox }: ILigh
                         title="prod1BtnLightbox"
                         onClick={(e) => {
                             e.stopPropagation()
-                            setImgNum(0)
+                            imgClick(0)
                         }}
-                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${imgNum===0 ? "bg-white/60" : ""}`}
+                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${prod1ImgClassData === "translate-x-0" ? "bg-white/60" : ""}`}
                     >
-                        <Image src={"/image-product-1-thumbnail.jpg"} alt={"prod1Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${imgNum===0 ? "ring-orange ring-3" : ""}`}/>
+                        <Image src={"/image-product-1-thumbnail.jpg"} alt={"prod1Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${prod1ImgClassData === "translate-x-0" ? "ring-orange ring-3" : ""}`}/>
                     </button>
                     <button
                         title="prod2BtnLightbox"
                         onClick={(e) => {
                             e.stopPropagation()
-                            setImgNum(1)
+                            imgClick(1)                            
                         }}
-                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${imgNum===1 ? "bg-white/60" : ""}`}
+                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${prod2ImgClassData === "translate-x-0" ? "bg-white/60" : ""}`}
                     >
-                        <Image src={"/image-product-2-thumbnail.jpg"} alt={"prod2Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${imgNum===1 ? "ring-orange ring-3" : ""}`}/>
+                        <Image src={"/image-product-2-thumbnail.jpg"} alt={"prod2Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${prod2ImgClassData === "translate-x-0" ? "ring-orange ring-3" : ""}`}/>
                     </button>
                     <button
                         title="prod3BtnLightbox"
                         onClick={(e) => {
                             e.stopPropagation()
-                            setImgNum(2)
+                            imgClick(2)                            
                         }}
-                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${imgNum===2 ? "bg-white/60" : ""}`}
+                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${prod3ImgClassData === "translate-x-0" ? "bg-white/60" : ""}`}
                     >
-                        <Image src={"/image-product-3-thumbnail.jpg"} alt={"prod3Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${imgNum===2 ? "ring-orange ring-3" : ""}`}/>
+                        <Image src={"/image-product-3-thumbnail.jpg"} alt={"prod3Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${prod3ImgClassData === "translate-x-0" ? "ring-orange ring-3" : ""}`}/>
                     </button>
                     <button
                         title="prod4BtnLightbox"
                         onClick={(e) => {
-                            e.stopPropagation()
-                            setImgNum(3)
+                            e.stopPropagation()                            
+                            imgClick(3)                            
                         }}
-                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${imgNum===3 ? "bg-white/60" : ""}`}
+                        className={`relative z-10 rounded-xl cursor-pointer transition-colors duration-300 hover:bg-white/40 ${prod4ImgClassData === "translate-x-0" ? "bg-white/60" : ""}`}
                     >
-                        <Image src={"/image-product-4-thumbnail.jpg"} alt={"prod4Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${imgNum===3 ? "ring-orange ring-3" : ""}`}/>
+                        <Image src={"/image-product-4-thumbnail.jpg"} alt={"prod4Thumb"} width={300} height={300} className={`object-cover size-14 lg:size-19 xl:size-22 rounded-xl z-5 mix-blend-color ${prod4ImgClassData === "translate-x-0" ? "ring-orange ring-3" : ""}`}/>
                     </button>
                 </div>
             </div>
